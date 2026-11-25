@@ -1,3 +1,4 @@
+import proseco.jupiter
 from sparkles.messages import Message
 
 from starcheck import utils
@@ -6,6 +7,7 @@ from starcheck.utils import (
     format_sparkles_message,
     get_proseco_catalog,
     get_starcheck_index,
+    jupiter_checks_apply,
     run_sparkles_jupiter_checks,
 )
 
@@ -81,8 +83,27 @@ def test_get_proseco_catalog_translates_fid_ids():
     assert sorted(aca.fids["id"]) == [2, 3, 4]
 
 
+def test_jupiter_checks_apply_jupiter_target():
+    """A target named Jupiter is checked even if Jupiter is far from the pointing."""
+    args = OBS_28777_ARGS | {"target_name": "Jupiter"}
+    assert jupiter_checks_apply(args) is True
+
+
+def test_jupiter_checks_apply_far_from_jupiter():
+    """A target far from Jupiter and not named Jupiter is not checked."""
+    assert jupiter_checks_apply(OBS_28777_ARGS) is False
+
+
+def test_jupiter_checks_apply_near_jupiter_other_name():
+    """A target near Jupiter under another name is checked when proseco finds Jupiter
+    by position (proseco.jupiter.jupiter_may_be_on_ccd), and not with older proseco."""
+    args = OBS_29674_ARGS | {"target_name": "Europa"}
+    finds_jupiter_by_position = hasattr(proseco.jupiter, "jupiter_may_be_on_ccd")
+    assert jupiter_checks_apply(args) is finds_jupiter_by_position
+
+
 def test_run_sparkles_jupiter_checks_no_jupiter(monkeypatch):
-    """A target without "jupiter" in the name gives no messages and builds no catalog."""
+    """A target far from Jupiter and not named Jupiter builds no catalog."""
 
     def fail_get_proseco_catalog(**kwargs):
         raise AssertionError("get_proseco_catalog should not be called")
