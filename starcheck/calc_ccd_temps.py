@@ -532,7 +532,8 @@ def plot_two(
     fig = plt.figure(fig_id, figsize=figsize)
     fig.clf()
     ax = fig.add_subplot(1, 1, 1)
-    ax.plot_date(xt, y, fmt="-", color=color)
+    ax.plot(xt, y, "-", color=color)
+    ax.xaxis_date()
     ax.set_xlim(min(xt), max(xt))
     if ylim:
         ax.set_ylim(*ylim)
@@ -543,7 +544,8 @@ def plot_two(
     ax2 = ax.twinx()
 
     xt2 = ska_matplotlib.cxctime2plotdate(x2)
-    ax2.plot_date(xt2, y2, fmt="-", color=color2)
+    ax2.plot(xt2, y2, "-", color=color2)
+    ax2.xaxis_date()
     pad = 1
     ax2.set_xlim(min(xt) - pad, max(xt) + pad)
     if ylim2:
